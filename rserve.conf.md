@@ -74,6 +74,9 @@ All supported configuration directives listed by their occurrence in the source 
 * `r.control` (boolean, alternative name `r-control`) if enabled the R session can use self-command to issue control commands (as opposed to control commands initiated by the client)
 * `cachepwd` (boolean or `indefinitely`) controls caching of passwords. If enabled the passwords file is read on connection (before `su` is executed), if disabled it is read at the time of authentication and if `indefinitely` then it only read at the time of server start.
 
+### Special
+
+* `fork.here` is a directive that can be only used in the configuration file (i.e., it cannot be used via `--RS-set`) and it instructs Rserve to fork the server at that point. It enables the creation of multiple server instances from a single Rserve startup, typically by using multiple `port` directives interspersed with `fork.here`.
 
 ### Substitutions
 
