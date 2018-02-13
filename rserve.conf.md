@@ -76,7 +76,7 @@ All supported configuration directives listed by their occurrence in the source 
 
 ### Special
 
-* `fork here` is a directive that can be only used in the configuration file (i.e., it cannot be used via `--RS-set`) and it instructs Rserve to fork the server at that point. It enables the creation of multiple server instances from a single Rserve startup, typically by using multiple `port` directives interspersed with `fork here`. (Technically, the directive is `fork` with the only supported parameter `here` at this point)
+* `fork.here` is a directive that can be only used in the configuration file (i.e., it cannot be used via `--RS-set`) and it instructs Rserve to fork the server at that point. It enables the creation of multiple server instances from a single Rserve startup, typically by using multiple `port` directives interspersed with `fork.here`.
 
 ### Substitutions
 
