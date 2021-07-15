@@ -1,4 +1,4 @@
-Modern versions of Rserve support Object-Capability (OCAP) mode which is far more safe and versatile than the eval-based protocol. It prevents arbitrary code execution and thus provides way to ensure security guarantees for applications.
+Modern versions of Rserve support Object-Capability (OCAP) mode which is far more safe and versatile than the eval-based protocol. It prevents arbitrary code execution and thus provides a way to ensure security guarantees for applications.
 
 OCAPs can be seen as R functions that have been registered by the server to be made available to the client. In OCAP mode the only supported Rserve message command is `CMD_OCcall` which is a call to a previously exposed OCAP.
 
