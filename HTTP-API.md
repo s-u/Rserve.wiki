@@ -13,7 +13,7 @@ with the following arguments:
 
 * **query**: `NULL` (if there is no query string) or a named character vector with each element corresponding to one query string
 
-* **body**: `NULL` (if there is no body), named character vector (if the body is of type `application/x-www-form-urlencoded`) or a raw vector (all other cases).
+* **body**: `NULL` (if there is no body), named character vector (if the body is of type `application/x-www-form-urlencoded`) or a raw vector (all other cases) with `"content-type"` attribute containing the `Content-type` header entry (if present).
 
   NOTE: if `http.raw.body` Rserve option is enabled then the body is always sent as a raw vector and never decoded.
 
