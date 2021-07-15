@@ -1,4 +1,4 @@
-Rserve has a built-in server that supports the HTTP protocol. It can be enabled by setting one of more or `http.port`, `https.port` or `http.tls.port` options (latte two for HTTP+TLS).
+Rserve has a built-in server that supports the HTTP protocol. It can be enabled by setting one of more or `http.port`, `https.port` or `http.tls.port` options (lattew two for HTTP+TLS = https).
 
 This document describes the API which maps the HTTP request to a function call in R and then maps the returned value to a response.
 
@@ -19,7 +19,8 @@ with the following arguments:
 
   For helper functions to parse multi-part body contents see
   ```
-  FastRWeb::parse.multipart(list(body=body, c.type=attr(body, "content-type"), c.length=length(body)))
+  FastRWeb::parse.multipart(list(body=body, c.type=attr(body, "content-type"),
+                                 c.length=length(body)))
   ```
 
 * **headers**: `NULL` (if there are no headers) or a raw vector of all header entries.
