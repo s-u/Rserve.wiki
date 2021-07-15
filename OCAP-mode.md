@@ -12,7 +12,7 @@ An OCAP is created from an R function using the `Rserve::ocap` function.
 
 A simple (toy) example replicating the parse/eval functionality of "classic" Rserve using OCAP but with authentication:
 
-```
+```r
 library(Rserve)
 
 parseEval <- function(s) {
@@ -80,3 +80,17 @@ OCAP calls can be nested as follows: If the an OCAP issues an OOB message then i
 ## Idle callback
 
 If `use.idle.callback` configuration option is enabled and a function `.ocap.idle` exists in the global environment then this function will be called periodically when Rserve OCAP connection is idle (i.e. if no connection nor input is idle for more than 200ms).
+
+## Compute process
+
+When implementing R GUIs it is often desirable to retain responsiveness to the GUI even if the R compute process is busy. Since R does not allow multi-threading this requires special handling. Rserve enables this by providing a separation of a compute and control processes while utilising one communication channel. The API to spawn a new subprocess (dubbed the "compute" process) has only been defined at C level, but works as follows: 
+
+```r
+res <- .Call(Rserve:::Rserve_fork_compute, expression)
+```
+
+will fork a new subprocess, evaluate `expression` in that process and return the result. The expression should be seen as a sort of `oc.init()` for the process as its main purpose is to register new OCAPs that are specific to the compute process. OCAPs defined in each process are specific to that process and that is what allows Rserve to run each OCAP in the correct process even though all OCAPs are sent through the same channel. From the client's point of view there is still only one connection, Rserve multiplexes messages to the corresponding process automatically depending on the process that registered the OCAP.
+
+Hint: `bquote()` can be used as the `expression` to allow the use of dotted symbols to pass information from the control process to the child compute process. It is not strictly necessary since the one process is a fork of the other, but allows passing of non-global values.
+
+PS: forking is only available on modern unix operating systems (Linux, macOS, ...), so unfortunately Windows does not support it (other than in WSL).
