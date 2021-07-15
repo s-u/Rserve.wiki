@@ -1,6 +1,6 @@
-Modern versions of Rserve support Object-Capability Mode (OCAP) with is far more safe and versatile than the eval-based protocol as it prevents arbitrary code execution and thus provides way to ensure security guarantees for applications.
+Modern versions of Rserve support Object-Capability (OCAP) mode which is far more safe and versatile than the eval-based protocol. It prevents arbitrary code execution and thus provides way to ensure security guarantees for applications.
 
-OCAPs can be seen as R functions that have beed registered by the server to be made available to the client. In OCAP mode the only supported Rserve message command is `CMD_OCcall` which is a call to a previously exposed OCAP.
+OCAPs can be seen as R functions that have been registered by the server to be made available to the client. In OCAP mode the only supported Rserve message command is `CMD_OCcall` which is a call to a previously exposed OCAP.
 
 When a connection is initiated, Rserve will evaluate `oc.init()` and return the result to the client. The purpose of the function is to create any OCAPs that should be available and return them to the client. There is no required structure, but often by convention the function returns a named list of OCAPs to expose - or just a single OCAP.
 
@@ -10,7 +10,7 @@ The payload to `CMD_OCcall` is a single `REXP` which is a call with the name of 
 
 An OCAP is created from an R function using the `Rserve::ocap` function.
 
-A simple (toy) example replicating the parse/eval functionality of "classic" Rserve using OCAP but with authentication:
+A simple (toy) example replicating the parse/eval functionality of "classic" Rserve using OCAP with authentication:
 
 ```r
 library(Rserve)
@@ -59,31 +59,44 @@ Besides being very secure, Rserve in OCAP mode has several interesting new featu
 
 ## OOB messages
 
-If `oob enable` configuration is set then out-of-band (OOB) message support is enabled. This enables OCAPs (or R itself see below) to send additional messages to the client during the evaluation of OCAPs. Those messages are considered OOB because QAP protocol is a strict request-response protocol so a request is expected to be followed by a response, but OOB messages are not responses and thus arrive before the actual response - hence out-of-band.
+If `oob enable` configuration is set then out-of-band (OOB) message support is enabled. This enables OCAPs (or R itself - see below) to send additional messages to the client during the evaluation of OCAPs. Those messages are considered OOB because QAP protocol is a strict request-response protocol so a request is expected to be followed by a response, but OOB messages are not responses and thus arrive before the actual response - hence out-of-band.
 
 The most simple way to send OOB messages is the `self.oobSend()` function (see [Rserve documentation](http://rforge.net/doc/packages/Rserve/self.html)) which is one-way communication from the server to the client.
 
-In addition to a purely informative OOB "send" messages as above, OCAPs can also request OOB messages to provide response to the from the client to the server using the `self.oobMessage()` function. This function does not return until the client provides the answer. Note that it is still legal for the client to call another OCAP which a response to the message is sent in which case a new nested context is created (see nesting below)).
+In addition to a purely informative OOB "send" messages as above, OCAPs can also request OOB messages to provide response from the client to the server using the `self.oobMessage()` function. This function does not return until the client provides the answer. Note that it is still legal for the client to call another OCAP before a response to the message is sent in which case a new nested evaluation occurs (see nesting below)).
+
+## Console OOB
+
+If `console.oob` configuration is enabled then R console API results in following OOB send messages:
+
+* `"console.out"`: regular output
+* `"console.err"`: error output
+* `"console.reset"`: console was re-set (no `payload`)
+* `"console.msg"`: message output
+
+All messages are send OOB messages (no reply expected) of the form `list(stream, payload)` or `list(stream, context, payload)` depending whether contexts are enabled (see below). `stream` is one of the `"console..."` strings above and the `payload` is a string (except for `"console.reset"` which has no payload).
+
+In addition, if `console.input` configuration is enabled as well then the `ReadConsole` callback (e.g. via `readLines()`) results in OOB message `"console.in"` requesting the input from the client.
 
 ## stdio forwarding
 
-If `forward.stdio enable` is set then Rserve uses OOB send messages to relay content appearing on `stdout` and `stderr`. The messages are of the form `list(stream, payload)` or `list(stream, context, payload)` depending whether contexts are enabled (see below). `stream` is either `"stdout"` or `"stderr"` and the `payload` is a string.
+If `forward.stdio enable` is set then Rserve uses OOB send messages to relay content appearing on `stdout` and `stderr` streams of the process. Note that this is different from the regular R console. As above the messages are of the form `list(stream, payload)` or `list(stream, context, payload)` depending whether contexts are enabled (see below) where `stream` is either `"stdout"` or `"stderr"` and the `payload` is a string.
 
 ## I/O contexts
 
-Some applications may want to maintain multiple output contexts. If `io.use.context` configuration option is enabled then stdio forwarding messages pass-through an additional argument that is controlled by the application that we call the "context". It is an arbitrary R object (typically a string or integer) that is set using the `Rserve.context()` function in the OCAP and thus allows to identify the source of particular output. In addition, the [Rserve.eval function](http://rforge.net/doc/packages/Rserve/Rserve.eval.html) can set the context just for the duration of the evaluation.
+Some applications may want to maintain multiple output contexts. If `io.use.context` configuration option is enabled then console and stdio forwarding messages pass-through an additional argument that is controlled by the application that we call the "context". It is an arbitrary R object (typically a string or integer) that is set using the `Rserve.context()` function in the OCAP and thus allows to identify the source of particular output. In addition, the [Rserve.eval function](http://rforge.net/doc/packages/Rserve/Rserve.eval.html) can set the context just for the duration of the evaluation.
 
 ## Nesting
 
-OCAP calls can be nested as follows: If the an OCAP issues an OOB message then it is legal for another OCAP function to be called which the first OCAP waits for the message.
+OCAP calls can be nested as follows: If an OCAP issues an OOB message then it is legal for another OCAP function to be called by the client while the first OCAP waits for the message. The second OCAP must then respond first in a stack-like fashion.
 
 ## Idle callback
 
-If `use.idle.callback` configuration option is enabled and a function `.ocap.idle` exists in the global environment then this function will be called periodically when Rserve OCAP connection is idle (i.e. if no connection nor input is idle for more than 200ms).
+If `use.idle.callback` configuration option is enabled and a function `.ocap.idle` exists in the global environment then this function will be called periodically when Rserve OCAP connection is idle (i.e. if no connection nor input is active for more than 200ms).
 
 ## Compute process
 
-When implementing R GUIs it is often desirable to retain responsiveness to the GUI even if the R compute process is busy. Since R does not allow multi-threading this requires special handling. Rserve enables this by providing a separation of a compute and control processes while utilising one communication channel. The API to spawn a new subprocess (dubbed the "compute" process) has only been defined at C level, but works as follows: 
+When implementing R GUIs it is often desirable to retain responsiveness of the GUI even if the R compute process is busy. Since R does not allow multi-threading this requires special handling. Rserve enables this by providing a separation of a compute and control processes while utilising one communication channel. The API to spawn a new subprocess (dubbed the "compute" process) has only been defined at C level, but works as follows: 
 
 ```r
 res <- .Call(Rserve:::Rserve_fork_compute, expression)
