@@ -53,9 +53,13 @@ attr(,"class")
 [1] "auth"      "oc.init"   "parseEval"
 ```
 
-The OCAP mode is enabled using one of `qap.oc` (alias `reserve.oc`) or `websockets.qap.oc` configuration options.
+In real applications the main point is to NOT expose `eval` but instead only expose functions that perform the actions desired.
 
-Besides being very secure, Rserve in OCAP mode has several interesting new features as well.
+The OCAP mode is enabled using `qap.oc` (alias `reserve.oc`) or `websockets.qap.oc` configuration options (the latter tunnels QAP protocol through the WebSockets protocol).
+
+NOTE: not all clients support the OCAP mode and/or OOB messages. The most complete client which is used in production with OCAP mode and all its features is the JavaScript [rserve-js](https://github.com/att/rserve-js) client. Many of the features were driven by the needs of [RCloud](http://rcloud.social).
+
+Besides being very secure, Rserve in OCAP mode has several interesting new features as well:
 
 ## OOB messages
 
