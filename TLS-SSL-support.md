@@ -12,7 +12,7 @@ Rserve supports TLS encrypted channels in following ways:
 
 * **HTTPS (HTTP + TLS)**: Rserve acts as a secure web-server using the HTTP protocol over TLS channel. Configuration directive: `http.tls.port` (and `https.port` for compatibility)
 
-* **WebSockets + TLS**: encrypted WebSockets connection that uses QAP wrapped in WebSockets protocol (see rserve.js). Configuration directive: `websockets.tls.port`
+* **WebSockets + TLS**: encrypted WebSockets connection that uses QAP wrapped in WebSockets protocol (see [rserve.js](https://github.com/att/rserve-js)). Configuration directive: `websockets.tls.port`
 
 All above servers can be enabled in addition to any other existing modes, so let's say if you want to only enable HTTPS on its default port would would use `http.tls.port 443` and `qap disable` to disable the non-encrypted QAP.
 
