@@ -34,7 +34,7 @@ list(payload[, content-type[, headers[, status code]]])
 ```
 with following entries (by index, not name):
 
-* **payload**: either a character vector of length one or a raw vector. If the vector is named `file` then the contents of the file is served instead of the string itself.
+* **payload**: either a character vector of length one or a raw vector. If the vector is named `file` then the contents of the file is served instead of the string itself (e.g.: `list(file="foo.png", "image/png")` will serve the image file contents).
 
 * **content-type**: optional, string, defaults to `"text/html"` if not specified (or if `NULL`)
 
