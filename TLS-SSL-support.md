@@ -16,6 +16,9 @@ Rserve supports TLS encrypted channels in following ways:
 
 All above servers can be enabled in addition to any other existing modes, so let's say if you want to only enable HTTPS on its default port would would use `http.tls.port 443` and `qap disable` to disable the non-encrypted QAP.
 
+Search for `tls.port` in [the NEWS file](https://rforge.net/Rserve/news.html) for more details which serves as the official documentation.
+
+
 ## Keys and Certificates
 
 In addition to enabling the corresponding server by setting one of the `*.tls.port` options, you have to also set the following configuration options:
