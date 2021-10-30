@@ -12,7 +12,7 @@ All supported configuration directives listed by their occurrence in the source 
 * `ulog` string, defining destination for logging. Can be either a path to a local socket or either of `tcp://<host>[:port]` or `udp://<host>:[port]` to send logging to and external server (if `port` is not specified `514` is used). The protocol is compatible with `syslogd`.
 * `keep.alive` (boolean) if enabled `SO_KEEPALIVE` is enabled on the socket
 * `switch.qap.tls` (boolean) if enabled `TLS` switch is allowed for `QAP` connections (i.e. enabling encryption on unencrypted QAP)
-* `qap.oc` (boolean, alternate name `rserve.oc`) if enabled, Object-Capability mode (OCAP) of the QAP protocol is used (see [OCAP-mode]) 
+* `qap.oc` (boolean, alternate name `rserve.oc`) if enabled, Object-Capability mode (OCAP) of the QAP protocol is used (see [[OCAP mode]]) 
 * `console.oob` (boolean) if enabled R console I/O generates OOB send messages (OOB must be enabled for this to have effect)
 * `console.input` (boolean) if enabled R `ReadConsole` API invokes OOB message to query the client for input (has no effect unless `console.oob` is also enabled)
 * `websockets.qap.oc` (boolean) if enabled the WebSockets QAP server uses Object-Capability mode
