@@ -35,6 +35,10 @@ If you use a real certificate, you almost always have to also set `tls.ca`, beca
 
 Hint: very often nowadays the server certificate and the CA certificates are concatenated into a single file often called "full.pem" (e.g., if you use Let's Encrypt). In that case you can set both `tls.cert` and `tls.ca` to that same file as long as the server certificate is the first one.
 
+## Client certificate authentication
+
+Since Rserve 1.8-8 client certificates are supported. Previous version would accept them but they were not checked. Starting with version 1.8-8 the `tls.client` configuration defines whether client certificates are validated, required or what conditions they have to fulfill. The most permissive setting is `tls.client=none` which does not request nor check the client certificate. This is appropriate if your server requires no client certificate authentication and where you want all clients to be accepted. The next levels is `request` which asks the client for a certificate, but does not require that it is present. `require` requests a client certificate and requires that it is valid using the server's chair of trust (see `tls.ca` above). Additional entries `match:`, `prefix:` and `suffix:` can be use to restrict which (valid) certificates are accepted based on their common name - see the [NEWS](https://rforge.net/Rserve/news.html) entry for Rserve 1.8-8 for details.
+
 ## Troubleshooting
 
 First, your system must have the OpenSSL library and Rserve must be compiled against it in order to be able to use TLS support. When you install Rserve from sources you should see the following output during the installation:
@@ -73,6 +77,8 @@ Rsrv0103QAP1
 
 --------------
 ```
+
+If the client connection gets aborted immediately on connect, check your `tls.client` setting and set it to `none` if you want all TLS clients to be accepted.
 
 ## Other options
 
