@@ -57,13 +57,15 @@ In real applications the main point is to NOT expose `eval` but instead only exp
 
 The OCAP mode is enabled using `qap.oc` (alias `reserve.oc`) or `websockets.qap.oc` configuration options (the latter tunnels QAP protocol through the WebSockets protocol).
 
-NOTE: not all clients support the OCAP mode and/or OOB messages. The most complete client which is used in production with OCAP mode and all its features is the JavaScript [rserve-js](https://github.com/att/rserve-js) client. Many of the features were driven by the needs of [RCloud](http://rcloud.social).
+IMPORTANT: The OCAP mode provides security at the R level, however, communication-channel attacks are a separate matter. You should always use TLS for communication to address those concerns and well as privacy of the communication. Otherwise you may need to worry about issues such as replay attacks and provide a nonce with the authentication OCAP and require payload hashes or signing as part of your authentication.
+
+NOTE: not all clients support the OCAP mode and/or OOB messages. The most complete client which is used in production with OCAP mode and all its features is the JavaScript [rserve-js](https://github.com/att/rserve-js) client. Many of the features were driven by the needs of [RCloud](http://rcloud.social). The Java client ([REngine](https://github.com/s-u/REngine)) has been updated to support OCAP mode as well.
 
 Besides being very secure, Rserve in OCAP mode has several interesting new features as well:
 
 ## OOB messages
 
-If `oob enable` configuration is set then out-of-band (OOB) message support is enabled. This enables OCAPs (or R itself - see below) to send additional messages to the client during the evaluation of OCAPs. Those messages are considered OOB because QAP protocol is a strict request-response protocol so a request is expected to be followed by a response, but OOB messages are not responses and thus arrive before the actual response - hence out-of-band.
+If `oob enable` configuration is set then out-of-band (OOB) message support is enabled. This enables OCAPs (or R itself - see below) to send additional messages to the client during the evaluation of OCAPs. Those messages are considered OOB because the QAP protocol is a strict request-response protocol so a request is expected to be followed by a response, but OOB messages are not responses and thus arrive before the actual response - hence out-of-band.
 
 The most simple way to send OOB messages is the `self.oobSend()` function (see [Rserve documentation](http://rforge.net/doc/packages/Rserve/self.html)) which is one-way communication from the server to the client.
 
