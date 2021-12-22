@@ -26,7 +26,7 @@ All supported configuration directives listed by their occurrence in the source 
 * `oob.idle.interval` (integer) interval in seconds after which an `"idle"` OOB send packet is sent to the client (mostly to prevent proxies from dropping the connection)
 * `qap.port` (integer, alternative name `port`) port to use by the QAP server
 * `ipv6` (boolean) if enabled servers listen on IPv6
-* `use.idle.callback' (boolean) if enabled `.ocap.idle()` function is called when R is idle in OCAP mode (currently if idle for 200ms)
+* `use.idle.callback` (boolean) if enabled `.ocap.idle()` function is called when R is idle in OCAP mode (currently if idle for 200ms)
 * `http.upgrade.websockets` (boolean) if enabled HTTP server allows upgrade to the WebSockets protocol on the same connection
 * `http.raw.body` (boolean) if enabled HTTP callback send raw (unparsed) body
 * `websockets.port` (integer) port to use for the WebSockets server
