@@ -22,7 +22,20 @@ The three methods above are part of the QAP1 protocol. Rserve supports tunneling
 
 ### Password management
 
-Password management is based on the password file. In most cases (with the exception of password file caching and user-switching) the password file is readable by the (authenticated) Rserve process so due to arbitrary code execution via `CMD_eval` it can be assumed that the user has access to it. Rserve supports plain passwords (highly discouraged) and passwords based on MD5 (`$!` prefix) or SHA1 (`$)` prefix) hashes (only SHA1 should be used nowadays).
+Password management is based on the password file. In most cases (with the exception of password file caching and user-switching) the password file is readable by the (authenticated) Rserve process so due to arbitrary code execution via `CMD_eval` it can be assumed that the user has access to it. Rserve supports plain passwords (highly discouraged) and passwords based on MD5 or SHA1 hashes (only SHA1 should be used nowadays). The passwords file is a text file where each line has the form:
+
+```
+[@]username[/uid[,gid]] {$MD5|$SHA1|password}
+```
+
+If the username is prefixed with `@` prefix then that user is allowed to execute control commands (control commands have been removed since Rserve 1.8). Leading `#` denotes a comment line and is ignored. Example:
+
+```
+## regular user "john" with password "foo"
+john foo
+## user "admin" can use controls commands, sha1 of the password "admin!"
+@admin $21010de43f356a98feb77754c1d8ec3e67f1ae6b
+```
 
 On the note of caching and user-switching: `cachepwd yes` in conjunction with `uid`/`gid` and `su client` can be used to secure the password file by running the server as `root` and then switching uid/gid for the client process. This way the password file can be made `root`-readable only and also it isolates the server process from users preventing signals etc. Obviously, the inherent danger in that is that it requires the server to run as `root` in order to switch users which enables another potential attack vector with `root` privileges.
 
