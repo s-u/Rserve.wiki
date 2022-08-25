@@ -1,3 +1,12 @@
+## Rserve configuration file
+
+`Rserve` supports setting of configuration directives either via arguments on the command line or from a configuration file. The configuration file is a simple text file with entries of the form
+
+   setting value
+
+For the full list of supported settings (configuration directives), see below. The corresponding entry as an argument on the command line is `--RS-set setting=value` and is equivalent to the corresponding `setting value` entry. One exception is `fork here` (see special section below) which can only be used in a configuration file.
+
+
 ## Configuration directives supported by latest Rserve version
 
 All supported configuration directives listed by their occurrence in the source code (FIXME: someone may want to group them into logical groups)
@@ -45,8 +54,8 @@ All supported configuration directives listed by their occurrence in the source 
 * `websockets.text` (boolean) if enabled WebSockets mode with text protocol is started (deprecated and discouraged)
 * `websockets` (boolean) if enabled all WebSocket modes are enabled
 * `maxinbuf` (integer) limit for the size of incoming packets in kB
-* `source` (path) path to a file to use via `source()` prior to starting the servers
-* `eval` (string) the string will be parsed and evaluated in the global environment prior to starting the servers
+* `source` (path) path to a file to use via `source()` in the stand-alone Rserve process prior to starting the servers. NOTE: `run.Rserve()` is not a stand-alone process and thus does not use directive.
+* `eval` (string) the string will be parsed and evaluated in the global environment in the stand-alone Rserve process prior to starting the servers
 * `maxsendbuf` (integer) limit for the size of the output buffer in kB
 * `su` (string, one of `now`, `server` or `client`) determines the time at which a user switch is performed
 * `http.user` (string) username to switch to when running the HTTP server
