@@ -2,7 +2,7 @@
 
 `Rserve` supports setting of configuration directives either via arguments on the command line or from a configuration file. The configuration file is a simple text file with entries of the form
 
-   setting value
+    setting value
 
 For the full list of supported settings (configuration directives), see below. The corresponding entry as an argument on the command line is `--RS-set setting=value` and is equivalent to the corresponding `setting value` entry. One exception is `fork here` (see special section below) which can only be used in a configuration file.
 
