@@ -15,14 +15,14 @@ All supported configuration directives listed by their occurrence in the source 
 * `daemon` (boolean) if enabled Rserve will daemonize
 * `close.all.stdio` (boolean) if enabled, `stdout`/`stderr` are closed and re-directed to `/dev/null`
 * `msg.id` (boolean) if enabled Rserve uses message IDs in the headers
-* `remote` (boolean) if enabled servers listen on all external interfaces so they can be used over the network, otherwise just loopback is bound
-* `tag.argv` (boolean) if enabled the program name is changed after forking to distinguish the server instance form working sessions
+* `remote` (boolean) if enabled servers listen on all external interfaces so they can be used over the network, otherwise just loopback interface (local) is bound
+* `tag.argv` (boolean) if enabled the program name is changed after forking to distinguish the server instance from working sessions
 * `forward.stdio` (boolean) if enabled `stdout`/`stderr` is forwarded using OOB send
 * `ulog` string, defining destination for logging. Can be either a path to a local socket or either of `tcp://<host>[:port]` or `udp://<host>:[port]` to send logging to and external server (if `port` is not specified `514` is used). The protocol is compatible with `syslogd`.
 * `keep.alive` (boolean) if enabled `SO_KEEPALIVE` is enabled on the socket
 * `switch.qap.tls` (boolean) if enabled `TLS` switch is allowed for `QAP` connections (i.e. enabling encryption on unencrypted QAP)
 * `qap.oc` (boolean, alternate name `rserve.oc`) if enabled, Object-Capability mode (OCAP) of the QAP protocol is used (see [[OCAP mode]]) 
-* `console.oob` (boolean) if enabled R console I/O generates OOB send messages (OOB must be enabled for this to have effect)
+* `console.oob` (boolean) if enabled R console I/O generates OOB send messages (OOB must be enabled for this to have any effect)
 * `console.input` (boolean) if enabled R `ReadConsole` API invokes OOB message to query the client for input (has no effect unless `console.oob` is also enabled)
 * `websockets.qap.oc` (boolean) if enabled the WebSockets QAP server uses Object-Capability mode
 * `random.uid` (boolean) if enabled random `uid` is used when switching `uid` after connect
@@ -37,26 +37,26 @@ All supported configuration directives listed by their occurrence in the source 
 * `ipv6` (boolean) if enabled servers listen on IPv6
 * `use.idle.callback` (boolean) if enabled `.ocap.idle()` function is called when R is idle in OCAP mode (currently if idle for 200ms)
 * `http.upgrade.websockets` (boolean) if enabled HTTP server allows upgrade to the WebSockets protocol on the same connection
-* `http.raw.body` (boolean) if enabled HTTP callback send raw (unparsed) body
+* `http.raw.body` (boolean) if enabled HTTP callback sends raw (unparsed) body
 * `websockets.port` (integer) port to use for the WebSockets server
 * `http.port` (integer) port to use for the HTTP server
 * `tls.key` (path) path to the file containing the RSA key to be used for TLS
 * `tls.ca` (path) path to the file (in PEM format) containing Certificate Authority certificates the be registered with TLS
 * `tls.cert` (path) path to the file (in PEM format) containing the certificate to use for TLS servers
-* `tls.client` (string) specification of the behavior concerning client certificates. Possible values: `none` (don't request, don't check), `request` (request, but don't check), `require` (request and require valid certificate), `match:`..., `prefix:`... and `suffix:`... for additional filters on required certificates (see [NEWS](https://github.com/s-u/Rserve/blob/master/NEWS) entry Rserve 1.8-8 for details).
+* `tls.client` (string) specification of the behavior concerning client certificates. Possible values: `none` (don't request, don't check), `request` (request, but don't check), `require` (request and require a valid certificate), `match:`..., `prefix:`... and `suffix:`... for additional filters on required certificates (see [NEWS](https://github.com/s-u/Rserve/blob/master/NEWS) entry Rserve 1.8-8 for details).
 * `pid.file` (path) path to the file that will hold the PID of the Rserve server process once started
 * `rsa.key` (path) path to the RSA key to use for RSA authentication
 * `qap.tls.port` (integer, alternative name `tls.port`) port of the secure server running QAP wrapped in TLS
 * `http.tls.port` (integer, alternative name `https.port`) port of the secure server running HTTP wrapped in TLS
 * `websockets.tls.port` (integer) port of the secure server running WebSockets wrapped in TLS
-* `qap` (boolean, alternative name `rserve`) if enabled QAP server is started
+* `qap` (boolean, alternative name `rserve`) if enabled QAP server is started (this is the only server enabled by default)
 * `websockets.qap` (boolean) if enabled WebSockets mode with QAP protocol is started
 * `websockets.text` (boolean) if enabled WebSockets mode with text protocol is started (deprecated and discouraged)
 * `websockets` (boolean) if enabled all WebSocket modes are enabled
-* `maxinbuf` (integer) limit for the size of incoming packets in kB
-* `source` (path) path to a file to use via `source()` in the stand-alone Rserve process prior to starting the servers. NOTE: `run.Rserve()` is not a stand-alone process and thus does not use directive.
+* `maxinbuf` (integer) limit for the size of incoming packets in kB (default 256). This is mostly a safety setting such that incoming packets cannot exhaust the server's memory easily. Recommended to increase if the client is expected to send large data to the server.
+* `source` (path) path to a file to use via `source()` in the stand-alone Rserve process prior to starting the servers. *NOTE:* `run.Rserve()` is not a stand-alone process and thus does not use this directive.
 * `eval` (string) the string will be parsed and evaluated in the global environment in the stand-alone Rserve process prior to starting the servers
-* `maxsendbuf` (integer) limit for the size of the output buffer in kB
+* `maxsendbuf` (integer) limit for the size of the output buffer in kB (default: none)
 * `su` (string, one of `now`, `server` or `client`) determines the time at which a user switch is performed
 * `http.user` (string) username to switch to when running the HTTP server
 * `https.user` (string) username to switch to when running the HTTP/TLS server
@@ -64,7 +64,7 @@ All supported configuration directives listed by their occurrence in the source 
 * `uid` (integer/oct) user ID to switch to
 * `gid` (integer/oct) group ID to switch to
 * `chroot` (path) path to use as a chroot jail
-* `umask` (integer/oct) umask to use
+* `umask` (integer/oct) umask to set when running the server (used after su server)
 * `allow` (string) IP address to add to the white-list (only IPv4 is supported at this point)
 * `control` (boolean) if enabled control commands (server eval, server source, shutdown) are allowed (NOTE: not supported since Rserve 1.8)
 * `shutdown` (boolean) if enabled `CMD_shutdown` is allowed (it doesn't affect shutdown via `SIGINT`)
@@ -81,7 +81,7 @@ All supported configuration directives listed by their occurrence in the source 
 * `interactive` (boolean) if enabled R is run in interactive mode, otherwise not
 * `plaintext` (boolean) if enabled plain-text authentication is allowed
 * `oob` (boolean) if enabled out-of-band (OOB) messages (send and msg) can be used by the R code run in the session
-* `fileio` (boolean) if enabled file I/O QAP commands are allowed (non-OCAP mode only)
+* `fileio` (boolean) if enabled file I/O QAP commands are allowed (non-OCAP mode only), deprecated and not recommended
 * `r.control` (boolean, alternative name `r-control`) if enabled the R session can use self-command to issue control commands (as opposed to control commands initiated by the client)
 * `cachepwd` (boolean or `indefinitely`) controls caching of passwords. If enabled the passwords file is read on connection (before `su` is executed), if disabled it is read at the time of authentication and if `indefinitely` then it only read at the time of server start.
 
