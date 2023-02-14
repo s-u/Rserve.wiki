@@ -145,3 +145,46 @@ server {
 ```
 
 The list of servers is expected in `/etc/rcloud-servers` in the form `<host>:<port>` and they are typically the `forward` proxy setup to connect to local Rserve with unix sockets locally.
+
+## Java client
+
+The [REngine](https://github.com/s-u/REngine) Java API does not have specific facilities for TLS support, but the `RConnection(Socket)` API can use used to use regular Java TLS facilities with Rserve. For example:
+
+```java
+SSLContext ctx = SSLContext.getInstance("TLS");
+SSLSocketFactory factory = (SSLSocketFactory)SSLSocketFactory.getDefault();
+SSLSocket socket = (SSLSocket)factory.createSocket("myserver", 6312);
+socket.startHandshake();
+RConnection c = new RConnection(socket);
+```
+will connect to a TLS-enabled instance of Rserve, e.g.:
+```
+R CMD Rserve --RS-set qap=false --RS-set tls.key=server.key \
+  --RS-set tls.cert=server.crt --RS-set tls.ca=ca.cert.pem \
+  --RS-set qap.tls.port=6312
+```
+Refer to Java documentation on key stores and trust stores on how to manage them.
+
+If you don't want to use public key infrastructure and manage your own keys and certificates instead, here is a simple example using `openssl` and `keytool`:
+```bash
+## The first two steps establish your own Certificate Authority (needed only once)
+## generate CA key
+openssl genrsa -out ca.key 4096
+## create a CA certificate
+openssl req -new -x509 -days 1825 -key ca.key -out ca.cert.pem
+
+## create a Java trust store which trusts your CA
+keytool -importcert -file ca.cert.pem -alias ca -storepass changeit -keystore truststore.jks
+## NOTE: the password is not a joke, that is the default trust store password in Java
+## You can use this trust store with:
+## java -Djavax.net.ssl.trustStore=truststore.jks ...
+
+## now you can generate new server (or client) certificates
+## generate server key
+openssl genrsa -out server.key 2048
+## generate certificate signing request (CSR)
+## common name (CN) should match the host name you will use
+openssl req -new -key server.key -out server.csr
+## sign that certificate with your CA key and certificate
+openssl x509 -req -days 365 -in server.csr -CA ca.cert.pem -CAkey ca.key -CAcreateserial -out server.crt
+```
