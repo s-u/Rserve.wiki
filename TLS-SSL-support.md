@@ -29,7 +29,7 @@ In addition to enabling the corresponding server by setting one of the `*.tls.po
 
 * `tls.ca` _<intermediate certificates file>_: optional, if you certificate requires additional certificate authority (CA) certificates then you must provide them here
 
-If you are using a self-signed certificate then you only only need to set `tls.key` and `tls.cert`. Note, however, that the certificate validation will always fail, so, e.g.,  if you use `RSclient::RS.connect` you have to also set `verify=FALSE`, otherwise the connection will fail.
+If you are using a self-signed certificate then you only only need to set `tls.key` and `tls.cert`. Note, however, that the certificate validation will always fail, so, e.g.,  if you use `RSclient::RS.connect` you have to also set `verify=FALSE` (or set `ca=` to the same value as `tls.cert`), otherwise the connection will fail.
 
 If you use a real certificate, you almost always have to also set `tls.ca`, because certificate authorities (CAs) no longer issue certificates that are issued by the root authorities. Therefore they will supply not only the certificate for your server, but also a chain of intermediate certificates. Those are simply concatenated certificates on the CA in one PEM file.  If the CA gave you multiple, just create one file by concatenating all of them into one file.
 
